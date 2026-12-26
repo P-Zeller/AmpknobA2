@@ -1,0 +1,60 @@
+name: Build Ampknob A2
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build libasound2-dev libfreetype6-dev libfontconfig1-dev libcurl4-openssl-dev
+
+      - name: Configure and build Linux
+        run: |
+          cmake -B build-linux -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build-linux --parallel
+
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ampknob-A2-linux-x64
+          path: |
+            build-linux/AmpknobA2_artefacts/Release/VST3/Ampknob A2.vst3
+            build-linux/AmpknobA2_artefacts/Release/Standalone/Ampknob A2
+
+  build-macos-au:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Configure CMake for macOS
+        run: |
+          cmake -B build-macos -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET="11.0"
+
+      - name: Build AU target
+        run: |
+          cmake --build build-macos --target AmpknobA2_AU --parallel
+
+      - name: Upload AU artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ampknob-A2-macOS-AU
+          path: build-macos/AmpknobA2_artefacts/Release/AU/Ampknob A2.component
