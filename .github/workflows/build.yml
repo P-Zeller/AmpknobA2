@@ -16,6 +16,12 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Populate libs dependencies
+        run: |
+          mkdir -p libs
+          git clone --depth 1 https://github.com/sdatkinson/NeuralAmpModelerCore.git libs/NeuralAmpModelerCore
+          git clone --depth 1 https://github.com/P-Zeller/nam-a2-engine.git libs/nam-a2-engine
+
       - name: Install Linux dependencies
         run: |
           sudo apt-get update
@@ -41,6 +47,12 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
+
+      - name: Populate libs dependencies
+        run: |
+          mkdir -p libs
+          git clone --depth 1 https://github.com/sdatkinson/NeuralAmpModelerCore.git libs/NeuralAmpModelerCore
+          git clone --depth 1 https://github.com/P-Zeller/nam-a2-engine.git libs/nam-a2-engine
 
       - name: Configure CMake for macOS
         run: |
