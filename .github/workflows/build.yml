@@ -8,37 +8,6 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-linux:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - name: Populate libs dependencies
-        run: |
-          mkdir -p libs
-          git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/sdatkinson/NeuralAmpModelerCore.git libs/NeuralAmpModelerCore
-
-      - name: Install Linux dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ninja-build libasound2-dev libfreetype6-dev libfontconfig1-dev libcurl4-openssl-dev
-
-      - name: Configure and build Linux
-        run: |
-          cmake -B build-linux -G Ninja -DCMAKE_BUILD_TYPE=Release
-          cmake --build build-linux --parallel
-
-      - name: Upload Linux artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: Ampknob-A2-linux-x64
-          path: |
-            build-linux/AmpknobA2_artefacts/Release/VST3/Ampknob A2.vst3
-            build-linux/AmpknobA2_artefacts/Release/Standalone/Ampknob A2
-
   build-macos-au:
     runs-on: macos-latest
     steps:
@@ -63,8 +32,16 @@ jobs:
         run: |
           cmake --build build-macos --target AmpknobA2_AU --parallel
 
+      - name: Package AU bundle
+        run: |
+          ls -la build-macos/AmpknobA2_artefacts/Release/AU
+          ditto -c -k --sequesterRsrc --keepParent \
+            "build-macos/AmpknobA2_artefacts/Release/AU/Ampknob A2.component" \
+            "Ampknob-A2-macOS-AU.zip"
+
       - name: Upload AU artifact
         uses: actions/upload-artifact@v4
         with:
           name: Ampknob-A2-macOS-AU
-          path: build-macos/AmpknobA2_artefacts/Release/AU/Ampknob A2.component
+          path: Ampknob-A2-macOS-AU.zip
+        
