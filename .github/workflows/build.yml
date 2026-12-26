@@ -19,7 +19,7 @@ jobs:
       - name: Populate libs dependencies
         run: |
           mkdir -p libs
-          git clone --depth 1 https://github.com/sdatkinson/NeuralAmpModelerCore.git libs/NeuralAmpModelerCore
+          git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/sdatkinson/NeuralAmpModelerCore.git libs/NeuralAmpModelerCore
 
       - name: Install Linux dependencies
         run: |
@@ -50,7 +50,7 @@ jobs:
       - name: Populate libs dependencies
         run: |
           mkdir -p libs
-          git clone --depth 1 https://github.com/sdatkinson/NeuralAmpModelerCore.git libs/NeuralAmpModelerCore
+          git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/sdatkinson/NeuralAmpModelerCore.git libs/NeuralAmpModelerCore
 
       - name: Configure CMake for macOS
         run: |
